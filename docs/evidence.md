@@ -1,4 +1,4 @@
-# Input contract for v0.1.0
+# Input contract for v0.2.0
 
 Use UTF-8 tab-separated files with headers. All inputs must describe the same run. Extra columns are ignored. The unit ID links the output back to upstream assemblies and breakpoints. A chromosome label alone cannot resolve a repeat copy.
 
@@ -6,7 +6,7 @@ Use UTF-8 tab-separated files with headers. All inputs must describe the same ru
 
 Supply the complete family panel after collapsing redundant representations. The research workflow screens regional child and parent assemblies for insertions and deletions of 50–100,000 bp. It tests whole reads against REF, ALT and competing copies, and compares the local context with full assemblies. Those analyses are prerequisites for the evidence in these tables.
 
-[units.tsv](../tests/demo/units.tsv) contains one row per distinct review unit. Both `unit` and its representative model `i` must be unique.
+[primary.tsv](../tests/demo/primary.tsv) contains one row per distinct review unit. Both `unit` and its representative model `i` must be unique.
 
 | Column | Meaning |
 |---|---|
@@ -35,17 +35,16 @@ The upstream tiers are `F_shared_risk` for evidence of sharing or unresolved par
 | seg_extra | Size of the union after removing all molecules already counted as child ALT |
 | parent_flags | Number of flagged parental marker signals. Zero requires a completed parental screen |
 
-The optional counting command rebuilds the junction fields from validated placements. Run it with a new output file.
-
-```sh
-meresv segments --units units.tsv --validated validated.tsv \
-  --molecules molecules.tsv --flags parent_flags.tsv -o segments.tsv
-meresv review --units units.tsv --segments segments.tsv \
-  --copies copies.tsv --audit -o results/review
-```
+Place primary.tsv, copies.tsv and segments.tsv together. When validated.tsv and molecules.tsv are also present, mereSV recomputes all segment counts in memory using only the ID and parental flags from segments.tsv. Supply both molecule files together. With neither file present the program reads the completed segment counts.
 
 - `validated.tsv` requires `i sample mol left right state`. Use 0 or 1 for the two sides. Only child molecules with state `local` contribute.
 - `molecules.tsv` requires `i sample zmw_hash allele state`. Existing child ALT molecules in states `SINGLE` or `MULTI` are removed when counting extra support. The values of `zmw_hash` and `mol` must share an identifier scheme.
-- `parent_flags.tsv` requires `i parent_flags` for each model. This count comes from the earlier screen for parental core and flank marker pairs.
+- The parental flag count in segments.tsv comes from the earlier screen for parental core and flank marker pairs.
 
 A junction can be supported by different molecules at each end. The count does not imply physical phasing across the entire event. Multi-copy support leaves the transmitted copy uncertain. Effective replay mass is a count and cannot be interpreted as a parental detection probability.
+
+## Eligibility
+
+The program requires a source parent, one full child placement, no shared-risk flag and a shorter matching flank of at least 100 kb in either assembly comparison. With a single parental REF placement, paired support qualifies at effective ALT mass ≥8 and replay mass ≥5 in the paired tier. Junction evidence can also establish eligibility when ALT mass is ≥1, REF mass is ≥3, both sides have ≥3 molecules, the union contains ≥5 molecules including ≥3 additional to the existing ALT set, and parental flags are zero. When several parental REF placements exist, each must be accounted for with at least 100 kb per flank, ALT mass ≥3 and replay mass ≥2.
+
+The final table contains the identifiers, molecular measurements, span and copy counts for each retained unit. The status is REVIEW and the inheritance call is UNRESOLVED. Input tiers are used only in the eligibility check.

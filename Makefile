@@ -8,4 +8,4 @@ test:
 	$(PYTHON) -m unittest discover -s tests -v
 
 demo:
-	$(PYTHON) -m meresv review --units tests/demo/units.tsv --segments tests/demo/segments.tsv --copies tests/demo/copies.tsv -o results/demo
+	$(PYTHON) -m meresv tests/demo -o results/review.tsv

@@ -1,4 +1,4 @@
-"""Frozen parallel review rules. One decision per pre-collapsed unit."""
+"""Evaluate each deduplicated unit once against the frozen evidence thresholds."""
 import math
 from collections import defaultdict
 
@@ -7,7 +7,7 @@ UNITS = ("unit i sample chrom delta source tier full_child full_ref full_min "
          "balanced_flank_bp alt_mass ref_mass replay_mass").split()
 SEGMENTS = "seg_left seg_right seg_both seg_union seg_extra parent_flags".split()
 COPIES = "i parent hap ctg pos left right".split()
-OUTPUT = "status evidence unit sample chrom delta i source tier span alt_mass ref_mass replay_mass full_child full_ref min_copy_flank".split() + SEGMENTS + ["call"]
+OUTPUT = "status unit sample chrom delta i source span alt_mass ref_mass replay_mass full_child full_ref min_copy_flank".split() + SEGMENTS + ["call"]
 
 
 def number(value, cast=int):
@@ -27,7 +27,7 @@ def index(rows, key):
 
 
 def decide(row, seg, placements):
-    """Evaluate every path independently, including junctions on paired units."""
+    """Apply a single eligibility predicate to the combined evidence."""
     alt, ref, replay = (number(row[k], float) for k in ("alt_mass", "ref_mass", "replay_mass"))
     child, copies = (number(row[k]) for k in ("full_child", "full_ref"))
     span = max(number(row["full_min"]), number(row["balanced_flank_bp"]))
@@ -38,19 +38,24 @@ def decide(row, seg, placements):
     left, right, both, union, extra, flags = (number(seg[k]) for k in SEGMENTS)
     if both > min(left, right) or union != left + right - both or extra > union:
         raise ValueError(f"Inconsistent molecule counts for {row['i']}")
-    paths = []
-    if child == 1 and span >= FLANK and row["source"] != "." and not row["tier"].startswith("F"):
-        if row["tier"] == "A_pair" and copies == 1 and alt >= 8 and replay >= 5:
-            paths.append("PAIR")
-        if (copies > 1 and alt >= 3 and replay >= 2 and
-                len(placements) == copies and min(placements.values()) >= FLANK):
-            paths.append("MULTI_REF")
-        if (copies == 1 and alt >= 1 and ref >= 3 and min(left, right) >= 3
-                and union >= 5 and extra >= 3 and flags == 0):
-            paths.append("JUNCTION")
-    return dict(row, **seg, status="REVIEW" if paths else "HOLD",
-                evidence="+".join(paths) or ".", span=span,
-                min_copy_flank=min(placements.values(), default="."), call="UNRESOLVED")
+    shortest = min(placements.values(), default=0)
+    eligible = (
+        child == 1 and span >= FLANK and row["source"] != "."
+        and row["tier"] != "F_shared_risk"
+        and (
+            (copies == 1 and (
+                (row["tier"] == "A_pair" and alt >= 8 and replay >= 5)
+                or (alt >= 1 and ref >= 3 and min(left, right) >= 3
+                    and union >= 5 and extra >= 3 and flags == 0)
+            ))
+            or (copies > 1 and len(placements) == copies and shortest >= FLANK
+                and alt >= 3 and replay >= 2)
+        )
+    )
+    if eligible:
+        return dict(row, **seg, status="REVIEW", span=span,
+                    min_copy_flank=shortest if placements else ".", call="UNRESOLVED")
+    return None
 
 
 def combine(units, segments, copies):
@@ -72,5 +77,7 @@ def combine(units, segments, copies):
                             "E_not_reproduced", "F_shared_risk"}:
             raise ValueError(f"Unknown upstream tier {r['tier']}")
         seg = {k: evidence[r["i"]][k] for k in SEGMENTS}
-        result.append(decide(r, seg, matches[r["i"]]))
+        candidate = decide(r, seg, matches[r["i"]])
+        if candidate is not None:
+            result.append({key: candidate[key] for key in OUTPUT})
     return sorted(result, key=lambda r: (r["sample"], r["chrom"], r["unit"]))

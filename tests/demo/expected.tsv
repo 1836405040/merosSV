@@ -1,5 +1,5 @@
-status	evidence	unit	sample	chrom	delta	i	source	tier	span	alt_mass	ref_mass	replay_mass	full_child	full_ref	min_copy_flank	seg_left	seg_right	seg_both	seg_union	seg_extra	parent_flags	call
-REVIEW	PAIR	a	child	chrA	+650	1	parent1	A_pair	100000	8	9	5	1	1	.	0	0	0	0	0	0	UNRESOLVED
-REVIEW	MULTI_REF	b	child	chrB	-960	2	parent2	B_child	180000	4	3	2	1	2	100000	0	0	0	0	0	0	UNRESOLVED
-REVIEW	JUNCTION	c	child	chrC	+8900	3	parent1	A_pair	110000	3	4	1	1	1	.	3	3	1	5	3	0	UNRESOLVED
-REVIEW	PAIR+JUNCTION	e	child	chrE	+2300	5	parent2	A_pair	120000	13	8	6	1	1	.	6	4	1	9	5	0	UNRESOLVED
+status	unit	sample	chrom	delta	i	source	span	alt_mass	ref_mass	replay_mass	full_child	full_ref	min_copy_flank	seg_left	seg_right	seg_both	seg_union	seg_extra	parent_flags	call
+REVIEW	a	child	chrA	+650	1	parent1	100000	8	9	5	1	1	.	0	0	0	0	0	0	UNRESOLVED
+REVIEW	b	child	chrB	-960	2	parent2	180000	4	3	2	1	2	100000	0	0	0	0	0	0	UNRESOLVED
+REVIEW	c	child	chrC	+8900	3	parent1	110000	3	4	1	1	1	.	3	3	1	5	3	0	UNRESOLVED
+REVIEW	e	child	chrE	+2300	5	parent2	120000	13	8	6	1	1	.	6	4	1	9	5	0	UNRESOLVED

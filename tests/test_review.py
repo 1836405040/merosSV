@@ -1,3 +1,4 @@
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,14 +13,13 @@ DEMO = Path(__file__).parent / "demo"
 class ReviewTests(unittest.TestCase):
     def setUp(self):
         self.units, self.segs, self.copies = [
-            list(read(DEMO / (name + ".tsv"), [])) for name in ("units", "segments", "copies")]
+            list(read(DEMO / (name + ".tsv"), [])) for name in ("primary", "segments", "copies")]
 
     def results(self):
-        return {r["unit"]: r["evidence"] for r in combine(self.units, self.segs, self.copies)}
+        return [r["unit"] for r in combine(self.units, self.segs, self.copies)]
 
-    def test_parallel(self):
-        expected = {"a": "PAIR", "b": "MULTI_REF", "c": "JUNCTION",
-                    "d": ".", "e": "PAIR+JUNCTION"}
+    def test_one_list(self):
+        expected = ["a", "b", "c", "e"]
         self.assertEqual(self.results(), expected)
         self.units.reverse()
         self.assertEqual(self.results(), expected)
@@ -29,11 +29,11 @@ class ReviewTests(unittest.TestCase):
         self.copies[1]["left"] = "99999"
         self.segs[2]["parent_flags"] = "1"
         self.units[4]["tier"] = "F_shared_risk"
-        self.assertEqual(set(self.results().values()), {"."})
+        self.assertEqual(self.results(), [])
 
     def test_missing_copy(self):
         self.copies.pop()
-        self.assertEqual(self.results()["b"], ".")
+        self.assertNotIn("b", self.results())
 
     def test_missing_counts_and_duplicates(self):
         self.segs.pop()
@@ -53,9 +53,21 @@ class ReviewTests(unittest.TestCase):
 
     def test_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
-            dest = Path(tmp) / "demo"
-            args = ["review", "-o", str(dest)]
-            for key in ("units", "copies", "segments"):
-                args.extend(["--" + key, str(DEMO / (key + ".tsv"))])
-            main(args)
-            self.assertEqual((dest/"review.tsv").read_bytes(), (DEMO/"expected.tsv").read_bytes())
+            dest = Path(tmp) / "review.tsv"
+            main([str(DEMO), "-o", str(dest)])
+            self.assertEqual(list(Path(tmp).iterdir()), [dest])
+            self.assertEqual(dest.read_bytes(), (DEMO / "expected.tsv").read_bytes())
+
+    def test_recount_before_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in ("primary.tsv", "segments.tsv", "copies.tsv"):
+                shutil.copyfile(DEMO / name, folder / name)
+            (folder / "validated.tsv").write_text(
+                "i\tsample\tmol\tleft\tright\tstate\n"
+                + "".join(f"4\tchild\tm{i}\t1\t1\tlocal\n" for i in range(5)))
+            (folder / "molecules.tsv").write_text(
+                "i\tsample\tzmw_hash\tallele\tstate\n4\tchild\tm0\tALT\tSINGLE\n")
+            dest = folder / "review.tsv"
+            main([tmp, "-o", str(dest)])
+            self.assertEqual([r["unit"] for r in read(dest, [])], ["a", "b", "d", "e"])
