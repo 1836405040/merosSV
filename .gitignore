@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.venv/
+results/
+*.bam
+*.bai
+*.cram
+*.fastq*
+*.vcf*
+*.fa*
+*.pkl
+*.tsv
+!tests/demo/*.tsv

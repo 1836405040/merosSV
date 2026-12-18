@@ -1,0 +1,6 @@
+unit	i	sample	chrom	delta	source	tier	full_child	full_ref	full_min	balanced_flank_bp	alt_mass	ref_mass	replay_mass
+a	1	child	chrA	+650	parent1	A_pair	1	1	100000	85000	8	9	5
+b	2	child	chrB	-960	parent2	B_child	1	2	180000	48000	4	3	2
+c	3	child	chrC	+8900	parent1	A_pair	1	1	64000	110000	3	4	1
+d	4	child	chrD	-740	parent1	A_pair	1	1	110000	95000	6	5	3
+e	5	child	chrE	+2300	parent2	A_pair	1	1	120000	40000	13	8	6
