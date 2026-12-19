@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use merosSV, please cite this software release."
+title: merosSV
+type: software
+authors:
+  - name: merosSV contributors
+repository-code: https://github.com/1836405040/merosSV
+url: https://github.com/1836405040/merosSV
+version: 0.2.1

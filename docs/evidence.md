@@ -1,4 +1,4 @@
-# Input contract for v0.2.0
+# Input contract for v0.2.1
 
 Use UTF-8 tab-separated files with headers. All inputs must describe the same run. Extra columns are ignored. The unit ID links the output back to upstream assemblies and breakpoints. A chromosome label alone cannot resolve a repeat copy.
 
@@ -35,7 +35,7 @@ The upstream tiers are `F_shared_risk` for evidence of sharing or unresolved par
 | seg_extra | Size of the union after removing all molecules already counted as child ALT |
 | parent_flags | Number of flagged parental marker signals. Zero requires a completed parental screen |
 
-Place primary.tsv, copies.tsv and segments.tsv together. When validated.tsv and molecules.tsv are also present, mereSV recomputes all segment counts in memory using only the ID and parental flags from segments.tsv. Supply both molecule files together. With neither file present the program reads the completed segment counts.
+Place primary.tsv, copies.tsv and segments.tsv together. When validated.tsv and molecules.tsv are also present, merosSV recomputes all segment counts in memory using only the ID and parental flags from segments.tsv. Supply both molecule files together. With neither file present the program reads the completed segment counts.
 
 - `validated.tsv` requires `i sample mol left right state`. Use 0 or 1 for the two sides. Only child molecules with state `local` contribute.
 - `molecules.tsv` requires `i sample zmw_hash allele state`. Existing child ALT molecules in states `SINGLE` or `MULTI` are removed when counting extra support. The values of `zmw_hash` and `mol` must share an identifier scheme.

@@ -51,8 +51,8 @@ def run(folder, output):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="meresv", description=__doc__)
-    parser.add_argument("--version", action="version", version=f"mereSV {__version__}")
+    parser = argparse.ArgumentParser(prog="merossv", description=__doc__)
+    parser.add_argument("--version", action="version", version=f"merosSV {__version__}")
     parser.add_argument("folder", type=Path, help="Directory of prepared family evidence")
     parser.add_argument("-o", "--out", type=Path, default=Path("review.tsv"),
                         help="New candidate table (default: review.tsv)")

@@ -3,15 +3,21 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mereSV"
-version = "0.2.0"
+name = "meros-sv"
+version = "0.2.1"
 description = "Unified review for candidate de novo SVs in HiFi families"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
 
 [project.scripts]
-meresv = "meresv.cli:main"
+merossv = "merossv.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/1836405040/merosSV"
+Repository = "https://github.com/1836405040/merosSV"
+Issues = "https://github.com/1836405040/merosSV/issues"
+PyPI = "https://pypi.org/project/meros-sv/"
 
 [tool.setuptools]
-packages = ["meresv"]
+packages = ["merossv"]

@@ -3,9 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from meresv.cli import main, read
-from meresv.review import combine
-from meresv.segments import aggregate
+from merossv.cli import main, read
+from merossv.review import combine
+from merossv.segments import aggregate
 
 DEMO = Path(__file__).parent / "demo"
 
