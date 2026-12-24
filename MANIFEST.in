@@ -1,0 +1,4 @@
+include CHANGELOG.md CITATION.cff Makefile
+include docs/*.md
+include tests/test_*.py
+include tests/demo/*.tsv

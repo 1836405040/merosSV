@@ -24,7 +24,7 @@ Issues = "https://github.com/1836405040/merosSV/issues"
 PyPI = "https://pypi.org/project/meros-sv/"
 
 [tool.setuptools]
-packages = ["merossv", "merossv._family"]
+packages = ["merossv", "merossv._family", "merossv._stages"]
 
 [tool.setuptools.package-data]
-merossv = ["_stages/*.py", "_stages/*.cpp"]
+"merossv._stages" = ["*.cpp"]
