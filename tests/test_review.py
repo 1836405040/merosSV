@@ -1,9 +1,11 @@
 import shutil
+import json
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
 
-from merossv.cli import main, read
+from merossv.cli import main, read, write
 from merossv.review import combine
 from merossv.segments import aggregate
 
@@ -57,6 +59,40 @@ class ReviewTests(unittest.TestCase):
             main([str(DEMO), "-o", str(dest)])
             self.assertEqual(list(Path(tmp).iterdir()), [dest])
             self.assertEqual(dest.read_bytes(), (DEMO / "expected.tsv").read_bytes())
+
+    def test_output_is_protected_and_force_replaces(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "review.tsv"
+            summary = Path(tmp) / "summary.json"
+            main([str(DEMO), "-o", str(dest), "--summary", str(summary)])
+            original = dest.read_bytes()
+            with self.assertRaises(SystemExit):
+                main([str(DEMO), "-o", str(dest)])
+            self.assertEqual(dest.read_bytes(), original)
+            payload = json.loads(summary.read_text())
+            self.assertEqual(payload['selected_units'], 4)
+            self.assertEqual(payload['output_sha256'], hashlib.sha256(original).hexdigest())
+            self.assertEqual(set(payload['inputs_sha256']),
+                             {"primary.tsv", "segments.tsv", "copies.tsv"})
+            main([str(DEMO), "-o", str(dest), "--summary", str(summary), "--force"])
+            self.assertEqual(dest.read_bytes(), (DEMO / "expected.tsv").read_bytes())
+            self.assertFalse(list(Path(tmp).glob(".*.tmp")))
+
+    def test_missing_input_directory_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit):
+                main([str(Path(tmp) / "absent"), "-o", str(Path(tmp) / "review.tsv")])
+
+    def test_atomic_output_cleans_up_on_write_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "review.tsv"
+            def broken_rows():
+                yield {"unit": "partial"}
+                raise RuntimeError("simulated write failure")
+            with self.assertRaisesRegex(RuntimeError, "simulated write failure"):
+                write(dest, ["unit"], broken_rows())
+            self.assertFalse(dest.exists())
+            self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_recount_before_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
